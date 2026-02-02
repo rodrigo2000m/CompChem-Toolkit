@@ -1,0 +1,45 @@
+minimization(){
+        local parameters="$1"
+        local replicas="$2"
+
+       	mkdir ${parameters}
+       	mkdir ${parameters}/out ${parameters}/info ${parameters}/rst7 ${parameters}/coordinates
+       
+	for replica in $(seq 1 "$replicas"); do
+                $AMBERHOME/bin/pmemd.cuda -O -i inputs/1min.in\
+                        -o ${parameters}/out/1min_${replica}.out -p ${parameters}.prmtop -c ${parameters}.inpcrd -r ${parameters}/rst7/1min_${replica}.rst7\
+                        -inf ${parameters}/info/1min_${replica}.info -ref ${parameters}.inpcrd -x ${parameters}/coordinates/1min_${replica}.nc
+
+                $AMBERHOME/bin/pmemd.cuda -O -i inputs/2heat.in\
+                        -o ${parameters}/out/2heat_${replica}.out -p ${parameters}.prmtop -c ${parameters}/rst7/1min_${replica}.rst7 -r ${parameters}/rst7/2heat_${replica}.rst7\
+                        -inf ${parameters}/info/2heat_${replica}.info -ref ${parameters}/rst7/1min_${replica}.rst7 -x ${parameters}/coordinates/2heat_${replica}.nc
+
+                $AMBERHOME/bin/pmemd.cuda -O -i inputs/3md.in\
+                        -o ${parameters}/out/3md_${replica}.out -p ${parameters}.prmtop -c ${parameters}/rst7/2heat_${replica}.rst7 -r ${parameters}/rst7/3md_${replica}.rst7\
+                        -inf ${parameters}/info/3md_${replica}.info -ref ${parameters}/rst7/2heat_${replica}.rst7 -x ${parameters}/coordinates/3md_${replica}.nc
+
+                $AMBERHOME/bin/pmemd.cuda -O -i inputs/4md.in\
+                        -o ${parameters}/out/4md_${replica}.out -p ${parameters}.prmtop -c ${parameters}/rst7/3md_${replica}.rst7 -r ${parameters}/rst7/4md_${replica}.rst7\
+                        -inf ${parameters}/info/4md_${replica}.info -ref ${parameters}/rst7/3md_${replica}.rst7 -x ${parameters}/coordinates/4md_${replica}.nc
+
+                $AMBERHOME/bin/pmemd.cuda -O -i inputs/5min.in\
+                        -o ${parameters}/out/5min_${replica}.out -p ${parameters}.prmtop -c ${parameters}/rst7/4md_${replica}.rst7 -r ${parameters}/rst7/5min_${replica}.rst7\
+                        -inf ${parameters}/info/5min_${replica}.info -ref ${parameters}/rst7/4md_${replica}.rst7 -x ${parameters}/coordinates/5min_${replica}.nc
+
+                $AMBERHOME/bin/pmemd.cuda -O -i inputs/6md.in\
+                        -o ${parameters}/out/6md_${replica}.out -p ${parameters}.prmtop -c ${parameters}/rst7/5min_${replica}.rst7 -r ${parameters}/rst7/6md_${replica}.rst7\
+                        -inf ${parameters}/info/6md_${replica}.info -ref ${parameters}/rst7/5min_${replica}.rst7 -x ${parameters}/coordinates/6md_${replica}.nc
+
+                $AMBERHOME/bin/pmemd.cuda -O -i inputs/7md.in\
+                        -o ${parameters}/out/7md_${replica}.out -p ${parameters}.prmtop -c ${parameters}/rst7/6md_${replica}.rst7 -r ${parameters}/rst7/7md_${replica}.rst7\
+                        -inf ${parameters}/info/7md_${replica}.info -ref ${parameters}/rst7/6md_${replica}.rst7 -x ${parameters}/coordinates/7md_${replica}.nc
+
+                $AMBERHOME/bin/pmemd.cuda -O -i inputs/8md.in\
+                        -o ${parameters}/out/8md_${replica}.out -p ${parameters}.prmtop -c ${parameters}/rst7/7md_${replica}.rst7 -r ${parameters}/rst7/8md_${replica}.rst7\
+                        -inf ${parameters}/info/8md_${replica}.info -ref ${parameters}/rst7/7md_${replica}.rst7 -x ${parameters}/coordinates/8md_${replica}.nc
+        done
+}
+
+#example
+minimization "ubiquitin" 25 # ubiquitin.prmtop and ubiquitin.inpcrd files are required
+

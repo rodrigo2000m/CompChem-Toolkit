@@ -1,0 +1,18 @@
+# example: ubiquitin.prmtop file
+parm #path/to/ubiquitin.prmtop 
+
+reference path/to/ubiquitin.inpcrd [ubiquitin_ref]
+
+# considering 25 replicas and 500 ns (100n x 5) production time
+for N=1;N<26;N++
+	trajin path/to/ubiquitin/coordinates/md_100ns_$N.nc 1 last 1
+	trajin path/to/ubiquitin/coordinates/md_200ns_$N.nc 1 last 1
+	trajin path/to/ubiquitin/coordinates/md_300ns_$N.nc 1 last 1
+	trajin path/to/ubiquitin/coordinates/md_400ns_$N.nc 1 last 1
+	trajin path/to/ubiquitin/coordinates/md_500ns_$N.nc 1 last 1
+        
+	rmsd ToFirstFrame_$N :1-76@CA ref [ubiquitin_ref] :1-76@CA out rmsd_ubiquitin_$N_500ns.dat #I recommend indicate time of simulation in file name
+	run
+	clear trajin
+done
+
